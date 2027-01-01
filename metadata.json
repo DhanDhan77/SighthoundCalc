@@ -1,0 +1,6 @@
+{
+  "name": "Sighthound Feeding & Growth Calculator",
+  "description": "Precision daily calorie, portion, lean condition, and puppy growth calculator covering 32 Indian, Asian, European, and UK sighthound breeds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
