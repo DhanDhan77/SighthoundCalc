@@ -22,7 +22,8 @@ export function LeanIndexGauge({
       ? `${roundTo(kgToLbs(kg), 1)} lbs`
       : `${roundTo(kg, 1)} kg`;
 
-  const isIdeal = lean.status === 'Ideal Sighthound Lean';
+  const isIdeal =
+    lean.status === 'Ideal Sighthound Lean' || lean.status === 'Ideal Lean';
   const isUnder = lean.status === 'Underweight';
 
   const statusTone = isIdeal

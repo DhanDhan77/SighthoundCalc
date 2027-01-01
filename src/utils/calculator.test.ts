@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SIGHTHOUND_BREEDS, getBreedById } from '../data/breeds';
+import {
+  BREED_GROUP_SUMMARIES,
+  DOG_BREEDS,
+  deriveBreedGroups,
+  getBreedById,
+} from '../data/breeds';
 import {
   calculateFeeding,
   calculateRER,
@@ -10,10 +15,8 @@ import {
   lbsToKg,
 } from './calculator';
 
-test('breed database includes all 32 requested sighthound breeds with valid ranges', () => {
-  assert.equal(SIGHTHOUND_BREEDS.length, 32);
-
-  const requiredIds = [
+test('breed database keeps all 32 sighthounds and adds valid breeds across all major groups', () => {
+  const requiredSighthoundIds = [
     'rampur-hound',
     'mudhol-hound',
     'chippiparai',
@@ -48,18 +51,50 @@ test('breed database includes all 32 requested sighthound breeds with valid rang
     'longhaired-whippet',
   ];
 
-  const actualIds = new Set(SIGHTHOUND_BREEDS.map((b) => b.id));
-  for (const id of requiredIds) {
-    assert.equal(actualIds.has(id), true, `Missing required breed: ${id}`);
+  const actualIds = new Set(DOG_BREEDS.map((b) => b.id));
+  for (const id of requiredSighthoundIds) {
+    assert.equal(actualIds.has(id), true, `Missing required sighthound breed: ${id}`);
   }
 
-  for (const breed of SIGHTHOUND_BREEDS) {
-    assert.ok(breed.maleWeightKg[0] > 0 && breed.maleWeightKg[1] > breed.maleWeightKg[0]);
-    assert.ok(breed.femaleWeightKg[0] > 0 && breed.femaleWeightKg[1] > breed.femaleWeightKg[0]);
-    assert.ok(breed.heightCm[0] > 20 && breed.heightCm[1] > breed.heightCm[0]);
+  const sighthoundsGroup = BREED_GROUP_SUMMARIES.find((g) => g.group === 'Sighthounds');
+  assert.equal(sighthoundsGroup?.count, 32);
+
+  // Confirm broad dog breed groups exist
+  const groupNames = new Set(BREED_GROUP_SUMMARIES.map((g) => g.group));
+  for (const requiredGroup of [
+    'Sighthounds',
+    'Scent Hounds',
+    'Herding',
+    'Sporting & Retrievers',
+    'Working & Guardians',
+    'Terriers',
+    'Dachshunds',
+    'Spitz & Primitive',
+    'Toy & Companion',
+    'Native Indian',
+  ]) {
+    assert.equal(groupNames.has(requiredGroup), true, `Missing group: ${requiredGroup}`);
+  }
+
+  for (const breed of DOG_BREEDS) {
+    assert.ok(breed.group.trim().length > 0);
+    assert.ok(breed.maleWeightKg[0] > 0 && breed.maleWeightKg[1] >= breed.maleWeightKg[0]);
+    assert.ok(breed.femaleWeightKg[0] > 0 && breed.femaleWeightKg[1] >= breed.femaleWeightKg[0]);
+    assert.ok(breed.heightCm[0] >= 12 && breed.heightCm[1] > breed.heightCm[0]);
     assert.ok(breed.maturityMonths >= 12 && breed.maturityMonths <= 24);
     assert.ok(typeof breed.wikiTitle === 'string' && breed.wikiTitle.trim().length > 0);
   }
+});
+
+test('deriveBreedGroups creates a pill entry for every unique group even with 1 breed', () => {
+  const sample = [
+    ...DOG_BREEDS.slice(0, 2),
+    { ...DOG_BREEDS[0], id: 'solo-test', name: 'Solo Test Dog', group: 'Unique Solo Group' },
+  ];
+  const derived = deriveBreedGroups(sample);
+  const solo = derived.find((g) => g.group === 'Unique Solo Group');
+  assert.deepEqual(solo, { group: 'Unique Solo Group', count: 1 });
+  assert.equal(derived.reduce((sum, g) => sum + g.count, 0), sample.length);
 });
 
 test('unit conversions round-trip accurately', () => {
@@ -67,11 +102,13 @@ test('unit conversions round-trip accurately', () => {
   assert.ok(Math.abs(lbsToKg(kgToLbs(original)) - original) < 1e-6);
 });
 
-test('calculateRER implements 70 * (weight_kg ^ 0.75)', () => {
-  // For 16 kg: 16^0.75 = 8 => 70 * 8 = 560 kcal
+test('calculateRER implements 70 * (weight_kg ^ 0.75) across toy, medium, and giant dogs', () => {
+  // Toy (2 kg)
+  assert.ok(Math.abs(calculateRER(2) - 70 * Math.pow(2, 0.75)) < 0.001);
+  // Medium (16 kg: 16^0.75 = 8 => 560 kcal)
   assert.ok(Math.abs(calculateRER(16) - 560) < 0.001);
-  // For 30 kg: 70 * 30^0.75 ≈ 897.27
-  assert.ok(Math.abs(calculateRER(30) - 70 * Math.pow(30, 0.75)) < 0.001);
+  // Giant (65 kg)
+  assert.ok(Math.abs(calculateRER(65) - 70 * Math.pow(65, 0.75)) < 0.001);
 });
 
 test('calculateFeeding scales calories, portions, and meals properly for puppy vs adult vs racing', () => {
@@ -120,15 +157,20 @@ test('calculateFeeding scales calories, portions, and meals properly for puppy v
   assert.ok(racingAdult.dailyCups > recoveryAdult.dailyCups);
 });
 
-test('evaluateLeanIndex classifies underweight, ideal, and overweight correctly', () => {
-  const whippet = getBreedById('whippet'); // male 11-16 kg
+test('evaluateLeanIndex distinguishes sighthound rib guidance from non-sighthound guidance', () => {
+  const whippet = getBreedById('whippet'); // male 11-16 kg, leanRibNote: true
+  const golden = getBreedById('golden-retriever'); // male 29-34 kg, leanRibNote: false
+
+  const whippetIdeal = evaluateLeanIndex(whippet, 'male', 'adult', 18, 13.5);
+  assert.equal(whippetIdeal.status, 'Ideal Sighthound Lean');
+  assert.ok(whippetIdeal.summary.includes('1–2 faintly visible ribs'));
 
   assert.equal(evaluateLeanIndex(whippet, 'male', 'adult', 18, 9.0).status, 'Underweight');
-  assert.equal(
-    evaluateLeanIndex(whippet, 'male', 'adult', 18, 13.5).status,
-    'Ideal Sighthound Lean'
-  );
   assert.equal(evaluateLeanIndex(whippet, 'male', 'adult', 18, 19.5).status, 'Overweight');
+
+  const goldenIdeal = evaluateLeanIndex(golden, 'male', 'adult', 18, 31.5);
+  assert.equal(goldenIdeal.status, 'Ideal Lean');
+  assert.equal(goldenIdeal.summary.includes('visible ribs'), false);
 });
 
 test('growth curve increases monotonically from month 2 to 24', () => {

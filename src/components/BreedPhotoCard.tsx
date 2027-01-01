@@ -221,7 +221,7 @@ export function BreedPhotoCard({ breed, sex, unit }: BreedPhotoCardProps) {
       {/* Subtle top badge / attribution */}
       <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2 z-20 pointer-events-none">
         <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#E5B869] bg-[#08080A]/82 backdrop-blur-sm border border-[#D4A24C]/35 px-2.5 py-0.5 rounded-[2px]">
-          {breed.group.replace(' Sighthounds', '')}
+          {breed.group}
         </span>
 
         {status === 'loaded' && photo && (

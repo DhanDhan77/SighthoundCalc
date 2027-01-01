@@ -6,7 +6,11 @@ import { CareMatrix } from './components/CareMatrix';
 import { FaqAccordion } from './components/FaqAccordion';
 import { GrowthCurveChart } from './components/GrowthCurveChart';
 import { LeanIndexGauge } from './components/LeanIndexGauge';
-import { SIGHTHOUND_BREEDS, type SighthoundBreed } from './data/breeds';
+import {
+  BREED_GROUP_SUMMARIES,
+  SIGHTHOUND_BREEDS,
+  type SighthoundBreed,
+} from './data/breeds';
 import {
   ACTIVITY_SPECS,
   FUEL_SPECS,
@@ -208,8 +212,8 @@ export default function App() {
           <div className="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-center relative z-10">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-[#A1A1AA] mb-3">
               <span className="text-[#FF8A00] whitespace-nowrap">Precision Nutrition</span>
-              <span aria-hidden="true" className="text-[#32323B]">·</span>
-              <span className="whitespace-nowrap">32 Global Breeds</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#32323B]">·</span>
+              <span className="whitespace-nowrap">{SIGHTHOUND_BREEDS.length} Breeds · {BREED_GROUP_SUMMARIES.length} Groups</span>
               <span aria-hidden="true" className="text-[#32323B]">·</span>
               <span className="whitespace-nowrap">100% Local</span>
             </div>
@@ -219,7 +223,7 @@ export default function App() {
             </h1>
 
             <p className="mt-3 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed max-w-2xl">
-              Veterinary RER calorie targets, daily gram and cup portions, lean body calibration, and 2–24 month growth curves for Indian, Asian, European, and UK sighthounds.
+              Veterinary RER calorie targets, daily gram and cup portions, lean body calibration, and 2–24 month growth curves for all 32 global sighthounds plus major dog breed groups worldwide.
             </p>
           </div>
 

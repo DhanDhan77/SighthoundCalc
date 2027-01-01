@@ -22,7 +22,7 @@ export const FUEL_SPECS: Record<FuelType, FuelSpec> = {
     shortLabel: 'Kibble',
     defaultKcalPer100g: 370,
     gramsPerCup: 105,
-    description: 'High-digestibility performance or sighthound formula',
+    description: 'High-digestibility complete dry kibble formula',
   },
   raw: {
     id: 'raw',
@@ -93,7 +93,11 @@ export interface CalculatorInput {
   kcalPer100g: number;
 }
 
-export type LeanStatus = 'Underweight' | 'Ideal Sighthound Lean' | 'Overweight';
+export type LeanStatus =
+  | 'Underweight'
+  | 'Ideal Sighthound Lean'
+  | 'Ideal Lean'
+  | 'Overweight';
 
 export interface LeanEvaluation {
   status: LeanStatus;
@@ -270,21 +274,29 @@ export function evaluateLeanIndex(
   let status: LeanStatus;
   let summary: string;
 
+  const isSighthoundLean = Boolean(breed.leanRibNote);
+
   if (safeWeight < targetMinKg) {
     const deficitRatio = (targetMinKg - safeWeight) / Math.max(0.5, targetMinKg * 0.25);
     gaugePercent = Math.max(4, Math.min(32, 33 - deficitRatio * 29));
     status = 'Underweight';
-    summary = 'Below expected sighthound frame range. Increase calorie density gradually and consult a vet if sudden.';
+    summary = isSighthoundLean
+      ? 'Below expected sighthound frame range. Increase calorie density gradually and consult a vet if sudden.'
+      : 'Below expected breed weight range. Increase calories gradually and consult a veterinarian if weight loss is sudden.';
   } else if (safeWeight > targetMaxKg) {
     const excessRatio = (safeWeight - targetMaxKg) / Math.max(0.5, targetMaxKg * 0.25);
     gaugePercent = Math.min(96, Math.max(68, 67 + excessRatio * 29));
     status = 'Overweight';
-    summary = 'Above typical lean racing/pet frame. Trim portions slightly so 1–2 ribs stay faintly visible.';
+    summary = isSighthoundLean
+      ? 'Above typical lean frame. Trim portions slightly so 1–2 ribs stay faintly visible.'
+      : 'Above typical healthy breed range. Consider trimming portions gradually so ribs remain easily felt under a light cover.';
   } else {
     const inRange = (safeWeight - targetMinKg) / span;
     gaugePercent = 33 + inRange * 34;
-    status = 'Ideal Sighthound Lean';
-    summary = 'Optimal athletic window. 1–2 faintly visible ribs and a deep tucked waist are healthy for sighthounds.';
+    status = isSighthoundLean ? 'Ideal Sighthound Lean' : 'Ideal Lean';
+    summary = isSighthoundLean
+      ? 'Optimal athletic window. 1–2 faintly visible ribs and a deep tucked waist are healthy for this sighthound.'
+      : 'Healthy weight range. Ribs should be easily felt beneath a light cover with a visible waist from above.';
   }
 
   const deltaPercent = roundTo(((safeWeight - targetMidKg) / targetMidKg) * 100, 1);
