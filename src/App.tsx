@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Info, RotateCcw } from 'lucide-react';
+import { AdBanner } from './components/AdBanner';
 import { BreedPhotoCard } from './components/BreedPhotoCard';
 import { BreedSelector } from './components/BreedSelector';
 import { CareMatrix } from './components/CareMatrix';
@@ -162,7 +163,7 @@ export default function App() {
             href="#top"
             className="font-display text-lg sm:text-xl font-bold tracking-[0.04em] text-[#F5F5F7] whitespace-nowrap shrink-0"
           >
-            Sighthound<span className="text-[#FF8A00]">Calc</span>
+            Dogs<span className="text-[#FF8A00]">Calc</span>
           </a>
 
           <nav
@@ -643,6 +644,8 @@ export default function App() {
               </div>
             </section>
 
+            <AdBanner />
+
             {/* Lean Index Gauge */}
             <LeanIndexGauge
               lean={result.lean}
@@ -674,7 +677,7 @@ export default function App() {
           />
           <p className="text-xs sm:text-[13px] leading-relaxed text-[#A1A1AA]">
             <strong className="font-medium text-[#D4D4D8]">Disclaimer:</strong>{' '}
-            SighthoundCalc provides general estimates for checking and informational purposes only. Every dog is unique, and these numbers are not intended for every dog or as veterinary medical advice. Always consult a qualified veterinarian for personalized feeding plans, especially for puppies, seniors, or dogs with health conditions.
+            DogsCalc provides general estimates for checking and informational purposes only. Every dog is unique, and these numbers are not intended for every dog or as veterinary medical advice. Always consult a qualified veterinarian for personalized feeding plans, especially for puppies, seniors, or dogs with health conditions.
           </p>
         </aside>
         </div>
@@ -689,7 +692,7 @@ export default function App() {
       <footer className="border-t border-[#1E1E24] bg-[#08080A]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#71717A]">
           <p>
-            © 2027 SighthoundCalc · Sighthound Feeding &amp; Growth Calculator · Runs 100% locally in your browser · Educational estimate—confirm medical diets with your veterinarian.
+            © 2027 DogsCalc · Sighthound Feeding &amp; Growth Calculator · Runs 100% locally in your browser · Educational estimate—confirm medical diets with your veterinarian.
           </p>
           <a
             href="#top"
